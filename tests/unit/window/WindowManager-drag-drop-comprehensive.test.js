@@ -1292,8 +1292,10 @@ describe("WindowManager - moveWindowToPointer Comprehensive", () => {
   // SECTION 11: Reset Sibling Percent
   // ============================================================================
 
-  describe("Reset Sibling Percent", () => {
-    it("should call resetSiblingPercent on both old and new parent", () => {
+  describe("Sibling Percent", () => {
+    // Zforge#9: a drop no longer resets every percent, but splits nobody resized
+    // stay equal (all percents 0) on both sides of the move
+    it("keeps both the old and the new parent equal when nothing was resized", () => {
       const monitor = getMonitor();
       monitor.layout = LAYOUT_TYPES.HSPLIT;
 
@@ -1324,16 +1326,17 @@ describe("WindowManager - moveWindowToPointer Comprehensive", () => {
       const dragged = ctx.tree.createNode(container2.nodeValue, NODE_TYPES.WINDOW, metaWindow2);
       dragged.mode = WINDOW_MODES.GRAB_TILE;
 
-      const resetSpy = vi.spyOn(ctx.tree, "resetSiblingPercent");
-
       setPointer(100, 540);
       wm().nodeWinAtPointer = target;
 
       wm().moveWindowToPointer(dragged, false);
 
-      // Should be called for both the new container and the old parent
-      expect(resetSpy).toHaveBeenCalled();
-      expect(resetSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(dragged.parentNode).not.toBe(container2);
+      const percents = monitor
+        .getNodeByType(NODE_TYPES.WINDOW)
+        .concat(monitor.getNodeByType(NODE_TYPES.CON))
+        .map((n) => n.percent);
+      expect(percents.every((p) => p === 0)).toBe(true);
     });
   });
 
