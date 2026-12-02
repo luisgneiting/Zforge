@@ -61,6 +61,8 @@ export class Window extends withSignals() {
     this.fullscreen = params.fullscreen ?? false;
     this._window_type = "window_type" in params ? params.window_type : WindowType.NORMAL;
     this._transient_for = "transient_for" in params ? params.transient_for : null;
+    // A modal dialog GNOME attaches to its parent (attach-modal-dialogs)
+    this._attached_dialog = params.attached_dialog ?? false;
     this._allows_resize = "allows_resize" in params ? params.allows_resize : true;
     this._workspace = params.workspace ?? null;
     this._monitor = params.monitor ?? 0;
@@ -276,6 +278,10 @@ export class Window extends withSignals() {
 
   get_transient_for() {
     return this._transient_for;
+  }
+
+  is_attached_dialog() {
+    return this._attached_dialog;
   }
 
   get_id() {
